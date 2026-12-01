@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="airt-id" content="tradie-quote-calculator">
+<meta name="airt-version" content="1.0">
+<title>Tradie quote calculator</title>
+<style>
+:root{--bg:#eef0ee;--card:#fff;--ink:#172126;--soft:#56646b;--line:#d8dfdc;--acc:#0f5f8a;--warm:#e0812a;--ok:#2a8a4f;--hi:#fff4e3}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+header{max-width:560px;margin:0 auto;padding:14px 14px 2px}
+h1{margin:0;font-size:23px;letter-spacing:-.4px;line-height:1.12}
+.pill{display:inline-block;margin-top:5px;font-size:12px;font-weight:800;color:#0f5f8a;background:#e2eff6;border:1px solid #bcd8e8;border-radius:99px;padding:2px 9px}
+main{max-width:560px;margin:0 auto;padding:4px 12px 28px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px 12px 12px;margin:9px 0}
+h2{font-size:16px;margin:0 0 6px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+h2 small{font-size:13px;color:var(--soft);font-weight:800;white-space:nowrap}
+label{display:block;font-size:12.5px;font-weight:800;color:var(--soft);margin:6px 0 3px}
+input{font:inherit;font-size:16px;width:100%;min-height:44px;border:2px solid #c9d2cf;border-radius:12px;padding:6px 10px;background:#fff;color:var(--ink)}
+input:focus{outline:none;border-color:var(--acc)}
+input.bad{border-color:#b42f2f;background:#fff1f1}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row3{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:6px}
+.amt{margin-top:7px;font-size:14px;color:var(--soft);font-weight:700;display:flex;justify-content:space-between;gap:8px}
+.amt b{color:var(--ink);font-size:16px;white-space:nowrap}
+.line{border:1px solid var(--line);border-radius:14px;padding:6px 9px 9px;margin:8px 0 0;background:#fafbfa}
+.lhead{display:flex;gap:6px;align-items:flex-end}
+.lhead>div{flex:1 1 auto;min-width:0}
+.del{flex:0 0 44px;height:44px;border-radius:12px;background:#eef1f0;color:#7a2a2a;font-size:22px;font-weight:900;line-height:1}
+.del.sure{background:#b42f2f;color:#fff;font-size:12px;font-weight:800}
+button{font:inherit;border:0;cursor:pointer}
+.add{margin-top:9px;width:100%;min-height:46px;border-radius:12px;background:#e2eff6;color:var(--acc);font-weight:800;font-size:15px}
+.tot{background:#10364d;color:#fff;border:0}
+.tot h2{color:#fff}
+.trow{display:flex;justify-content:space-between;gap:8px;font-size:15.5px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.14)}
+.trow b{white-space:nowrap}
+.trow.big{border:0;padding-top:8px;font-size:17px;font-weight:800}
+.trow.big b{font-size:30px;letter-spacing:-.5px;color:#ffd08a}
+.split{font-size:12.5px;color:#bcd2df;margin-top:3px}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
+.btn{min-height:50px;border-radius:14px;background:var(--acc);color:#fff;font-weight:800;font-size:16px}
+.btn.alt{background:#fff;color:var(--acc);border:2px solid #bcd8e8}
+#reset{grid-column:1/-1;background:#fff;border:2px solid #cbd5d2;color:var(--acc)}
+#reset.sure{background:#b42f2f;border-color:#b42f2f;color:#fff}
+.job{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding:8px 0}
+.job:first-of-type{border-top:0}
+.job .jt{flex:1 1 auto;min-width:0}
+.job .jt b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.job .jt span{font-size:12.5px;color:var(--soft);font-weight:700}
+.open{min-height:44px;border-radius:12px;background:#e2eff6;color:var(--acc);font-weight:800;padding:0 14px}
+.empty{color:var(--soft);font-size:14px}
+.gst{font-size:13px;color:#5b4a12;background:#fff8e0;border:1px solid #f0e0a8;border-radius:14px;padding:8px 11px;margin:10px 0 0}
+.note{font-size:12.5px;color:var(--soft);text-align:center;margin:14px 6px 0;line-height:1.45}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#172126;color:#fff;font-weight:800;border-radius:99px;padding:10px 18px;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none}
+#toast.on{opacity:1}
+#sheet{display:none;position:fixed;inset:0;background:rgba(20,30,35,.55);overflow:auto;padding:14px 10px}
+#sheet.on{display:block}
+.paper{max-width:540px;margin:0 auto;background:#fff;border-radius:10px;padding:16px 16px 14px;color:#111}
+.paper h3{margin:0;font-size:24px}
+.paper .sub{font-size:13px;color:#555;margin:2px 0 10px}
+.paper table{width:100%;border-collapse:collapse;font-size:14px}
+.paper th{text-align:left;font-size:12px;color:#555;border-bottom:2px solid #222;padding:4px 2px}
+.paper td{border-bottom:1px solid #ddd;padding:6px 2px;vertical-align:top}
+.paper .r{text-align:right;white-space:nowrap}
+.paper .sum td{border:0;padding:3px 2px}
+.paper .grand td{font-weight:900;font-size:17px;border-top:2px solid #222;padding-top:6px}
+.paper .fine{font-size:12px;color:#555;margin-top:10px}
+.sheetbtns{max-width:540px;margin:10px auto 0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media print{
+ body>*{display:none!important}
+ #sheet{display:block!important;position:static;background:#fff;padding:0}
+ .sheetbtns{display:none!important}
+ .paper{max-width:none;border-radius:0;padding:0}
+}
+</style>
+</head>
+<body>
+<header>
+ <h1>Tradie quote calculator</h1><span class="pill">Enter prices ex GST · GST 10%</span>
+</header>
+<main>
+ <div class="card">
+  <h2>Job</h2>
+  <label for="job">Job name</label><input id="job" autocomplete="off" placeholder="e.g. Back deck repairs">
+  <label for="cust">Customer (optional)</label><input id="cust" autocomplete="off" placeholder="e.g. Sample customer">
+ </div>
+ <div class="card">
+  <h2>Labour</h2>
+  <div class="row">
+   <div><label for="hours">Hours</label><input id="hours" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+   <div><label for="rate">Rate $ per hour</label><input id="rate" inputmode="decimal" autocomplete="off" placeholder="0.00"></div>
+  </div>
+  <div class="amt"><span id="labwork">Hours × rate</span><b id="labour">$0.00</b></div>
+ </div>
+ <div class="card">
+  <h2>Materials <small id="matsum">$0.00</small></h2>
+  <div id="lines"></div>
+  <button type="button" class="add" id="add">+ Add a materials line</button>
+ </div>
+ <div class="card tot" id="totals">
+  <h2>Quote total</h2>
+  <div class="trow"><span>Subtotal (ex GST)</span><b id="sub">$0.00</b></div>
+  <div class="trow"><span>GST (10%)</span><b id="gst">$0.00</b></div>
+  <div class="trow big"><span>Total (inc GST)</span><b id="total">$0.00</b></div>
+  <div class="split" id="split">Labour $0.00 · Materials $0.00</div>
+ </div>
+ <div class="btns">
+  <button type="button" class="btn" id="show">Show quote</button>
+  <button type="button" class="btn alt" id="save">Save job</button>
+  <button type="button" class="btn" id="reset">New quote</button>
+ </div>
+ <div class="card">
+  <h2>Saved jobs <small id="jobcount">0</small></h2>
+  <div id="jobs"></div>
+ </div>
+ <p class="gst"><b>General information only. Check GST with the ATO or your accountant.</b> Enter every price ex GST. GST is 10% of the subtotal, rounded to the nearest cent (half a cent rounds up). Markup is added to each materials line before GST. Not every sale has GST: GST-free sales and businesses that aren't registered for GST don't charge it.</p>
+ <p class="note">Saved on this phone only. No account, no internet. Made on AiRT Official. The examples in this app are made up.</p>
+</main>
+<div id="sheet" role="dialog" aria-label="Quote preview">
+ <div class="paper" id="paper"></div>
+ <div class="sheetbtns">
+  <button type="button" class="btn" id="print">Print or save PDF</button>
+  <button type="button" class="btn alt" id="close">Close</button>
+ </div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+(function(){
+"use strict";
+var KEY="tradie-quote-calculator-data";
+var GST_RATE_PCT=10; // Australian GST rate, ato.gov.au (checked 2 Dec 2026)
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+// Exact maths in whole cents with BigInt, so there are no floating-point rounding slips.
+// parse("12.5",2) -> 1250n (hundredths). Commas, spaces and $ are ignored. Returns null if not a number with up to 2 decimals.
+function parse(str){
+ var t=String(str==null?"":str).replace(/[\s,$]/g,"");
+ if(t==="")return 0n;
+ if(!/^\d*\.?\d{0,2}$/.test(t)||t===".")return null;
+ var p=t.split("."),w=p[0]||"0",f=((p[1]||"")+"00").slice(0,2);
+ return BigInt(w)*100n+BigInt(f);
+}
+function roundDiv(n,d){return (2n*n+d)/(2n*d);} // n,d >= 0: nearest whole number, half rounds up
+function labourCents(hours,rate){var h=parse(hours),r=parse(rate);if(h===null||r===null)return null;return roundDiv(h*r,100n);}
+function lineCents(qty,cost,markup){var q=parse(qty),c=parse(cost),m=parse(markup);if(q===null||c===null||m===null)return null;return roundDiv(q*c*(10000n+m),1000000n);}
+function gstCents(sub){return roundDiv(sub*BigInt(GST_RATE_PCT),100n);}
+function money(c){c=BigInt(c);var neg=c<0n;if(neg)c=-c;var d=(c/100n).toString(),x=(c%100n).toString().padStart(2,"0");d=d.replace(/\B(?=(\d{3})+(?!\d))/g,",");return (neg?"-":"")+"$"+d+"."+x;}
+function calc(q){
+ var lab=labourCents(q.hours,q.rate),lines=[],mat=0n,bad=lab===null;
+ (q.lines||[]).forEach(function(l){var c=lineCents(l.qty,l.cost,l.markup);if(c===null)bad=true;lines.push(c===null?null:c);mat+=c||0n;});
+ var sub=(lab||0n)+mat,g=gstCents(sub);
+ return {labour:lab||0n,lines:lines,materials:mat,subtotal:sub,gst:g,total:sub+g,bad:bad};
+}
+function blankLine(m){return {desc:"",qty:"1",cost:"",markup:m==null?"20":m};}
+function blank(){return {id:"",job:"",cust:"",hours:"",rate:"",lines:[blankLine()]};}
+function str(v,max){return typeof v==="string"?v.slice(0,max||200):(typeof v==="number"&&isFinite(v)?String(v):"");}
+function clean(q){
+ if(!q||typeof q!=="object")return blank();
+ var r={id:str(q.id,40),job:str(q.job,120),cust:str(q.cust,120),hours:str(q.hours,20),rate:str(q.rate,20),lines:[]};
+ if(Array.isArray(q.lines))q.lines.slice(0,60).forEach(function(l){if(l&&typeof l==="object")r.lines.push({desc:str(l.desc,120),qty:str(l.qty,20),cost:str(l.cost,20),markup:str(l.markup,20)});});
+ if(q.saved)r.saved=str(q.saved,40);
+ return r;
+}
+function load(){
+ try{var d=JSON.parse(localStorage.getItem(KEY)||"null");
+  if(d&&typeof d==="object"){var jobs=Array.isArray(d.jobs)?d.jobs.slice(0,200).map(clean).filter(function(j){return j.id;}):[];
+   var cur=clean(d.cur);if(!cur.lines.length)cur.lines.push(blankLine());return {cur:cur,jobs:jobs};}
+ }catch(e){}
+ return {cur:blank(),jobs:[]};
+}
+var st=load(),timers={};
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("on");clearTimeout(timers.toast);timers.toast=setTimeout(function(){t.classList.remove("on");},1800);}
+function today(){var d=new Date();return d.toLocaleDateString("en-AU",{day:"numeric",month:"short",year:"numeric"});}
+function lineHTML(l,i){
+ return '<div class="line" data-i="'+i+'"><div class="lhead"><div><label for="d'+i+'">Item</label><input id="d'+i+'" class="d" data-f="desc" autocomplete="off" placeholder="e.g. Timber, screws, fittings" value="'+esc(l.desc)+'"></div>'+
+  '<button type="button" class="del" data-del="'+i+'" aria-label="Remove this line">×</button></div>'+
+  '<div class="row3"><div><label for="q'+i+'">Qty</label><input id="q'+i+'" class="q" data-f="qty" inputmode="decimal" autocomplete="off" value="'+esc(l.qty)+'"></div>'+
+  '<div><label for="c'+i+'">Unit cost $</label><input id="c'+i+'" class="c" data-f="cost" inputmode="decimal" autocomplete="off" placeholder="0.00" value="'+esc(l.cost)+'"></div>'+
+  '<div><label for="m'+i+'">Markup %</label><input id="m'+i+'" class="m" data-f="markup" inputmode="decimal" autocomplete="off" value="'+esc(l.markup)+'"></div></div>'+
+  '<div class="amt"><span class="lw"></span><b class="la">$0.00</b></div></div>';
+}
+function renderForm(){
+ var q=st.cur;$("job").value=q.job;$("cust").value=q.cust;$("hours").value=q.hours;$("rate").value=q.rate;
+ $("lines").innerHTML=q.lines.map(lineHTML).join("");
+ update();
+}
+function mark(el,ok){if(el)el.classList.toggle("bad",!ok);}
+function update(){
+ var q=st.cur,r=calc(q);
+ mark($("hours"),parse(q.hours)!==null);mark($("rate"),parse(q.rate)!==null);
+ var h=parse(q.hours),rt=parse(q.rate);
+ $("labwork").textContent=(h===null||rt===null)?"Check hours and rate (numbers, up to 2 decimals)":(q.hours||"0")+" h × "+money(rt||0n);
+ $("labour").textContent=money(r.labour);
+ q.lines.forEach(function(l,i){
+  var box=document.querySelector('.line[data-i="'+i+'"]');if(!box)return;
+  ["qty","cost","markup"].forEach(function(f){mark(box.querySelector('[data-f="'+f+'"]'),parse(l[f])!==null);});
+  var c=r.lines[i],cc=parse(l.cost);
+  box.querySelector(".lw").textContent=c===null?"Check the numbers (up to 2 decimals)":(l.qty||"0")+" × "+money(cc||0n)+" + "+(l.markup||"0")+"%";
+  box.querySelector(".la").textContent=money(c||0n);
+ });
+ $("matsum").textContent=money(r.materials);
+ $("sub").textContent=money(r.subtotal);$("gst").textContent=money(r.gst);$("total").textContent=money(r.total);
+ $("split").textContent="Labour "+money(r.labour)+" · Materials "+money(r.materials)+(r.bad?" · check the red boxes":"");
+ persist();
+}
+function renderJobs(){
+ $("jobcount").textContent=st.jobs.length;
+ if(!st.jobs.length){$("jobs").innerHTML='<p class="empty">No saved jobs yet. Tap Save job to keep this quote on your phone.</p>';return;}
+ $("jobs").innerHTML=st.jobs.map(function(j){var r=calc(j);
+  return '<div class="job" data-job="'+esc(j.id)+'"><div class="jt"><b>'+esc(j.job||"Untitled job")+'</b><span>'+esc(j.saved||"")+' · '+money(r.total)+' inc GST</span></div>'+
+   '<button type="button" class="open" data-open="'+esc(j.id)+'">Open</button><button type="button" class="del" data-deljob="'+esc(j.id)+'" aria-label="Delete this saved job">×</button></div>';}).join("");
+}
+function saveJob(){
+ var q=st.cur;if(!q.id)q.id="j"+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36);
+ q.saved=today();
+ var copy=clean(q),i=st.jobs.findIndex(function(j){return j.id===q.id;});
+ if(i>=0)st.jobs[i]=copy;else st.jobs.unshift(copy);
+ persist();renderJobs();toast("Job saved on this phone");
+}
+function openJob(id){var j=st.jobs.find(function(x){return x.id===id;});if(!j)return;st.cur=clean(j);if(!st.cur.lines.length)st.cur.lines.push(blankLine());persist();renderForm();window.scrollTo(0,0);toast("Opened "+(j.job||"job"));}
+function deleteJob(id){st.jobs=st.jobs.filter(function(j){return j.id!==id;});persist();renderJobs();}
+function newQuote(){st.cur=blank();persist();renderForm();window.scrollTo(0,0);}
+function showQuote(){
+ var q=st.cur,r=calc(q),rows="";
+ if(r.labour>0n)rows+='<tr><td>Labour</td><td class="r">'+esc(q.hours)+' h</td><td class="r">'+money(r.labour)+'</td></tr>';
+ q.lines.forEach(function(l,i){var c=r.lines[i];if(!c)return;rows+='<tr><td>'+esc(l.desc||"Materials")+'</td><td class="r">'+esc(l.qty)+'</td><td class="r">'+money(c)+'</td></tr>';});
+ if(!rows)rows='<tr><td colspan="3">No items yet.</td></tr>';
+ $("paper").innerHTML='<h3>Quote</h3><div class="sub">'+esc(q.job||"Untitled job")+(q.cust?' · For '+esc(q.cust):'')+' · '+esc(today())+'</div>'+
+  '<table><thead><tr><th>Item</th><th class="r">Qty</th><th class="r">Amount ex GST</th></tr></thead><tbody>'+rows+
+  '<tr class="sum"><td colspan="2">Subtotal (ex GST)</td><td class="r">'+money(r.subtotal)+'</td></tr>'+
+  '<tr class="sum"><td colspan="2">GST (10%)</td><td class="r">'+money(r.gst)+'</td></tr>'+
+  '<tr class="grand"><td colspan="2">Total (inc GST)</td><td class="r">'+money(r.total)+'</td></tr></tbody></table>'+
+  '<p class="fine">This is a quote, not a tax invoice. Prices in Australian dollars.</p>';
+ $("sheet").classList.add("on");
+}
+function sure(btn,key,label,ask,done){
+ if(btn.classList.contains("sure")){clearTimeout(timers[key]);btn.classList.remove("sure");btn.textContent=label;done();}
+ else{btn.classList.add("sure");btn.textContent=ask;timers[key]=setTimeout(function(){btn.classList.remove("sure");btn.textContent=label;},4000);}
+}
+document.addEventListener("input",function(ev){
+ var t=ev.target;
+ if(t.id==="job"||t.id==="cust"||t.id==="hours"||t.id==="rate"){st.cur[t.id]=t.value;update();return;}
+ var box=t.closest(".line");if(box&&t.dataset.f){var l=st.cur.lines[+box.dataset.i];if(l){l[t.dataset.f]=t.value;update();}}
+});
+document.addEventListener("click",function(ev){
+ var b=ev.target.closest("button");if(!b)return;
+ if(b.id==="add"){var last=st.cur.lines[st.cur.lines.length-1];st.cur.lines.push(blankLine(last?last.markup:null));renderForm();var ins=document.querySelectorAll(".line .d");if(ins.length&&ev.detail!==0)ins[ins.length-1].focus({preventScroll:true});return;}
+ if(b.dataset.del){var i=+b.dataset.del;sure(b,"del"+i,"×","Sure?",function(){st.cur.lines.splice(i,1);if(!st.cur.lines.length)st.cur.lines.push(blankLine());renderForm();});return;}
+ if(b.dataset.open){openJob(b.dataset.open);return;}
+ if(b.dataset.deljob){var id=b.dataset.deljob;sure(b,"dj"+id,"×","Sure?",function(){deleteJob(id);});return;}
+ if(b.id==="save"){saveJob();return;}
+ if(b.id==="show"){showQuote();return;}
+ if(b.id==="close"){$("sheet").classList.remove("on");return;}
+ if(b.id==="print"){window.print();return;}
+ if(b.id==="reset"){sure(b,"reset","New quote","Tap again to clear",newQuote);return;}
+});
+window.QuoteCalc={
+ parse:function(s){var v=parse(s);return v===null?null:Number(v);},
+ labour:function(h,r){var v=labourCents(h,r);return v===null?null:Number(v);},
+ line:function(q,c,m){var v=lineCents(q,c,m);return v===null?null:Number(v);},
+ gst:function(sub){return Number(gstCents(BigInt(sub)));},
+ money:function(c){return money(BigInt(c));},
+ calc:function(q){var r=calc(clean(q));return {labour:Number(r.labour),lines:r.lines.map(function(x){return x===null?null:Number(x);}),materials:Number(r.materials),subtotal:Number(r.subtotal),gst:Number(r.gst),total:Number(r.total),bad:r.bad};},
+ state:function(){return JSON.parse(JSON.stringify(st));},
+ example:function(){st.cur={id:"",job:"Bathroom tap and vanity swap",cust:"Sample customer",hours:"4.5",rate:"95",lines:[
+  {desc:"Basin mixer tap",qty:"1",cost:"189.00",markup:"20"},
+  {desc:"Braided hoses 450 mm",qty:"2",cost:"14.95",markup:"25"},
+  {desc:"Silicone and fittings",qty:"1",cost:"23.40",markup:"15"}]};persist();renderForm();},
+ clearAll:function(){try{localStorage.removeItem(KEY);}catch(e){}st={cur:blank(),jobs:[]};renderForm();renderJobs();}
+};
+renderForm();renderJobs();
+})();
+</script>
+</body>
+</html>
